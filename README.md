@@ -59,11 +59,15 @@ A hardened, rootless, multi-arch container image for **[Ignis](https://github.co
 | --- | --- |
 | Ignis | `1.0.0 (8374d097)` |
 | Node.js LTS | `26.15.1` |
-| Base OS | `Debian 13 (trixie-slim)` |
+| Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
+| Uncompressed size (per arch) | `amd64: 110.3 MB, arm64: 391.0 MB` |
 | Last verified build (UTC) | `2026-12-24` |
+| Published multi-arch digest | `dgcosenza/ignis@sha256:3ef65fdd92fc82c00a559f3f54508322fc35c47ddd7d60d9d67e3a83013aec16` |
+| GHCR mirror | `ghcr.io/dgcosenza/ignis@sha256:3ef65fdd92fc82c00a559f3f54508322fc35c47ddd7d60d9d67e3a83013aec16` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/ignis@sha256:3ef65fdd92fc82c00a559f3f54508322fc35c47ddd7d60d9d67e3a83013aec16` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
-| Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** |
+| Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (16 upstream-unfixed) |
 <!-- versions:end -->
 
 ---
