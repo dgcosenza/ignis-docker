@@ -4,8 +4,20 @@
 set -euo pipefail
 ATTRIBUTION='Daniel G. Cosenza from FNX Labs'
 FORBIDDEN='192\.168\.[0-9]+\.[0-9]+|(^|[^0-9.])100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+|10\.[0-9]+\.[0-9]+\.[0-9]+|fnxlabs-|\.net\.ar|fnxusa|benjacszotk|tailscale|tailnet|\.ts\.net|homelab|home server|\bfleet\b|/opt/fnx|/home/fnx|Downloads/AI|fnxrollback|docker-tag-(check|promote)|update-all|\bpc0[0-9]\b|\b(codex|claude|antigravity|opencode|grok|gemini)\b|@gmail\.com|@duck\.com|\bART\b|\baccen[t]ure\b'
+PUBLIC_URLS='https://www\.fnxlabs\.net\.ar(/[A-Za-z0-9_./#-]*)?'
 fail=0
-if git grep -nIiE "$FORBIDDEN" -- . ':!.github/scripts/public-check.sh' ':!.gitignore' ':!.dockerignore'; then
+matches="$(
+  (git grep -nIiE "$FORBIDDEN" -- . ':!.github/scripts/public-check.sh' ':!.gitignore' ':!.dockerignore' || true) \
+    | while IFS= read -r line; do
+        body="${line#*:*:}"
+        sanitized="$(printf '%s' "$body" | sed -E "s|$PUBLIC_URLS||g")"
+        if printf '%s' "$sanitized" | grep -qIiE "$FORBIDDEN"; then
+          printf '%s\n' "$line"
+        fi
+      done
+)"
+if [ -n "$matches" ]; then
+  printf '%s\n' "$matches"
   echo "::error::Forbidden deployment-specific or personal content found (see lines above)."; fail=1
 fi
 grep -qF "$ATTRIBUTION" README.md || { echo "::error::README.md must name the maintainer as \"$ATTRIBUTION\"."; fail=1; }

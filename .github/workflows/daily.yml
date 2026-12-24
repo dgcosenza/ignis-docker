@@ -15,6 +15,7 @@ on:
       - 'CHANGELOG.md'
       - 'CODE_OF_CONDUCT.md'
       - 'docs/**'
+      - '.github/FUNDING.yml'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/workflows/gitleaks.yml'
       - '.github/workflows/public-check.yml'
