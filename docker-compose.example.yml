@@ -1,0 +1,49 @@
+# Hardened LAN-only Docker Compose example for dgcosenza/ignis
+# Replace 192.0.2.10 with your host's LAN IP address and pin by @sha256 digest.
+# Available identically on Docker Hub (dgcosenza/ignis), GHCR (ghcr.io/dgcosenza/ignis),
+# and GitLab Container Registry (registry.gitlab.com/dgcosenza/containers/ignis).
+
+services:
+  ignis:
+    image: dgcosenza/ignis:latest
+    container_name: ignis
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=32m
+    ports:
+      # Bind to your LAN interface only (never 0.0.0.0 unless intentionally proxied)
+      - "192.0.2.10:5005:5005"
+    environment:
+      - NODE_ENV=production
+      - PASSWORD_FILE=/run/secrets/password
+      # Optional:
+      # - PORT=5005
+      # - TRUST_PROXY=1
+      # - CSP=on
+      # - NODE_USE_ENV_PROXY=1
+    secrets:
+      - password
+    volumes:
+      # Must be writable by uid 1000 / gid 1000 (`node`)
+      - ./data:/app/data
+      # Optional persistent access log for fail2ban:
+      # - ./log:/app/log
+    healthcheck:
+      test: ["CMD", "node", "/app/healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+
+secrets:
+  password:
+    file: ./secrets/password

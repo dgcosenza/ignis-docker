@@ -1,0 +1,13 @@
+# Update policy
+
+Maintained by **Daniel G. Cosenza from FNX Labs**. Back to the [README](https://github.com/dgcosenza/ignis-docker#readme).
+
+[`.github/workflows/daily.yml`](https://github.com/dgcosenza/ignis-docker/blob/main/.github/workflows/daily.yml) runs automatically every day at **00:29 UTC**, on pushes to `main`, on pull requests (verification only, without pushing), and via `workflow_dispatch`. Every scheduled run executes a seven-step automated pipeline (gated by `.github/workflows/public-check.yml`, Hadolint, and Gitleaks):
+
+1. **Upstream check:** Resolves the latest active Node.js LTS release published on Docker Hub for `trixie-slim`, checks `dgcosenza/ignis` via the authenticated GitHub API, compares against `versions.json`, and emits an `upstream-changes.md` artifact.
+2. **No-cache multi-arch rebuild:** Natively rebuilds `linux/amd64` and `linux/arm64` with `--no-cache` on schedule, runs `apt-get update && apt-get -y upgrade`, updates client and server npm dependencies, rebuilds the Vite frontend, compiles native `sqlite3` from source, executes the full test suite (263+ tests), and generates **SPDX** and **CycloneDX** SBOMs.
+3. **Vulnerability fix and gate:** Enforces `npm audit --audit-level=low` = **0**, runs **Trivy** (table, JSON, SARIF upload to Code Scanning, and blocking `--ignore-unfixed` all-severity gate) and **Grype** (blocking `--only-fixed --fail-on negligible` all-severity gate on SPDX SBOM), diffs findings against the previous scan to record resolved CVEs, and enforces **Dive** efficiency >= 95%.
+4. **Smoke test:** Executes [`tests/smoke.sh`](https://github.com/dgcosenza/ignis-docker/blob/main/tests/smoke.sh) on both architectures to verify non-root UID `1000`, Docker `healthy`, `healthcheck.js` pass/fail behavior, HTTP 200 on `/`, `/health`, `/favicon.ico`, `/icons/favicon.ico`, `/api/app-categories`, and `0600` permissions on `data/.secret`.
+5. **Cryptographic signing & 3-registry publish:** Verifies pushed GHCR `rootfs.diff_ids` parity against the locally scanned image, stages the multi-arch index by commit tag, signs with keyless Cosign OIDC, attaches SPDX/CycloneDX SBOMs and SLSA Build L3 provenance, verifies signatures before promoting public tags, mirrors identical signed digests to Docker Hub and GitLab Container Registry, and publishes a signed GitHub Release.
+6. **Automated documentation sync:** Commits updated `versions.json`, the README `Current Versions` block, and a dated `CHANGELOG.md` entry via `github-actions[bot]` with `[skip ci]`, then syncs the Docker Hub repository overview and short description.
+7. **Failure alerting:** Opens or updates a single `ci-failure` issue on failure and closes it automatically on the next green run.
