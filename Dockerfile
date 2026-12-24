@@ -3,8 +3,8 @@
 ARG NODE_BASE=node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 ARG NODE_VERSION=26.15.1
 ARG IGNIS_REPO=https://github.com/dgcosenza/ignis.git
-ARG IGNIS_VERSION=1.0.1
-ARG IGNIS_COMMIT=dfb4fface9ec8b5bdd59b5a1ec03f2c7903270d3
+ARG IGNIS_VERSION=1.0.2
+ARG IGNIS_COMMIT=f33a6daed826eaec507169e62a0a5654b5292480
 
 # ---- Stage 1: fetch pinned upstream Ignis source ----
 FROM ${NODE_BASE} AS source
