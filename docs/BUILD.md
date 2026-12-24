@@ -19,8 +19,8 @@ docker buildx build \
 | --- | --- | --- |
 | `NODE_VERSION` | `26.15.1` | Official `node:<ver>-trixie-slim` base tag. |
 | `IGNIS_REPO` | `https://github.com/dgcosenza/ignis.git` | Upstream Ignis repository URL. |
-| `IGNIS_VERSION` | `1.0.0` | Upstream release version (OCI label). |
-| `IGNIS_COMMIT` | `8374d097f2182db7c3f1f8be3ffa692d9fd7a797` | Pinned upstream commit SHA (verified at build). |
+| `IGNIS_VERSION` | `1.0.1` | Upstream release version (OCI label). |
+| `IGNIS_COMMIT` | `dfb4fface9ec8b5bdd59b5a1ec03f2c7903270d3` | Pinned upstream commit SHA (verified at build). |
 | `IMAGE_CREATED` | `""` | RFC 3339 UTC build timestamp. |
 | `IMAGE_REVISION` | `""` | Packaging repo Git SHA. |
 | `IMAGE_SOURCE` | `https://github.com/dgcosenza/ignis-docker` | Source URL for OCI labels. |
