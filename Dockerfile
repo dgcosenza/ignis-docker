@@ -48,12 +48,15 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=source /src/ ./
 
-# Update server dependencies to latest compatible releases, compile native
-# sqlite3 against Debian 13 (trixie) glibc + current Node LTS ABI, run the full
-# test suite, prune devDependencies, and fail the build on any npm audit finding.
+# Compile native sqlite3 against Debian 13 (trixie) glibc + current Node LTS ABI
+# before enforcing the patched tar@8 override (node-gyp uses tar@7 streaming
+# extract for Node headers), then run the full test suite, prune devDependencies,
+# and fail the build on any npm audit finding.
 RUN rm -rf /app/client \
+    && node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); if (p.overrides) delete p.overrides.tar; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' \
     && npm update \
-    && (npm rebuild sqlite3 --build-from-source || npm_config_build_from_source=true npm rebuild sqlite3) \
+    && npm rebuild sqlite3 --build-from-source \
+    && node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.overrides={...(p.overrides||{}), tar:"^8.1.0"}; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' \
     && npm install --no-audit --no-fund --ignore-scripts \
     && npm test \
     && npm prune --omit=dev \
