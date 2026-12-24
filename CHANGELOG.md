@@ -11,10 +11,9 @@ All notable changes to the `dgcosenza/ignis` hardened container image are docume
 ### Automated Daily Build
 - Verified components: Ignis `1.0.1 (dfb4ffac)`, Node.js LTS `26.15.1`, Base OS `Debian 13.8 (trixie-slim)`.
 - Architectures verified: `linux/amd64, linux/arm64` (native smoke tests + Dive efficiency gate).
-- Upstream changes:
-  - Ignis commit updated from 8374d097 to dfb4ffac.
+- Upstream status: no new upstream release since previous build; refreshed base OS and dependencies.
 - Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (16 upstream-unfixed).
-- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/ignis@sha256:184e6415787e24fdd644cc3ae150d631153e4bb59de3e62c898bdc80c336c040` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/ignis@sha256:2d8b2188150feb24eeb111b9e8c1916c6cc01e98342becc7480376247339426f` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
 ---
 
 ---
