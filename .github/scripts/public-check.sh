@@ -40,11 +40,15 @@ if [ "$IS_DEP_BOT" = "true" ]; then
 else
   CHECK_PR_TEXT="${PR_TEXT:-}"
 fi
-if [ -n "${CHECK_PR_TEXT}" ] && printf '%s' "$CHECK_PR_TEXT" | grep -nIiE "$FORBIDDEN"; then
-  echo "::error::Pull request title/body contains forbidden content."; fail=1
+if [ -n "${CHECK_PR_TEXT}" ]; then
+  pr_sanitized="$(printf '%s' "$CHECK_PR_TEXT" | sed -E "s|$PUBLIC_URLS||g")"
+  if printf '%s' "$pr_sanitized" | grep -nIiE "$FORBIDDEN"; then
+    echo "::error::Pull request title/body contains forbidden content."; fail=1
+  fi
 fi
 if git rev-parse --verify HEAD >/dev/null 2>&1; then
-  if git log -1 --format=%B | grep -nIiE "$FORBIDDEN"; then
+  commit_sanitized="$(git log -1 --format=%B | sed -E "s|$PUBLIC_URLS||g")"
+  if printf '%s' "$commit_sanitized" | grep -nIiE "$FORBIDDEN"; then
     echo "::error::Commit message contains forbidden content."; fail=1
   fi
 fi
