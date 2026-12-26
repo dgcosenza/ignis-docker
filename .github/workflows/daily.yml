@@ -45,8 +45,8 @@ concurrency:
 
 env:
   IMAGE_NAME: dgcosenza/ignis
-  IGNIS_VERSION_DEFAULT: '1.0.3'
-  IGNIS_COMMIT_DEFAULT: '2a12d6120dfef8780eecf882083e3bfb4a08ba32'
+  IGNIS_VERSION_DEFAULT: '1.0.4'
+  IGNIS_COMMIT_DEFAULT: '9707949794780b83b203763294f9b3538292f320'
 
 jobs:
   public-check:
@@ -336,7 +336,7 @@ jobs:
           syft "$IMG" -o "spdx-json=sbom-${ARCH}.spdx.json"
           syft "$IMG" -o "cyclonedx-json=sbom-${ARCH}.cdx.json"
 
-      - name: Scan image with Trivy — informational table (${{ matrix.arch }})
+      - name: Scan image with Trivy - informational table (${{ matrix.arch }})
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: '${{ env.IMAGE_NAME }}:ci-candidate-${{ matrix.arch }}'
@@ -346,7 +346,7 @@ jobs:
           exit-code: '0'
           output: 'trivy-report-${{ matrix.arch }}.txt'
 
-      - name: Scan image with Trivy — JSON for CVE diffing (${{ matrix.arch }})
+      - name: Scan image with Trivy - JSON for CVE diffing (${{ matrix.arch }})
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: '${{ env.IMAGE_NAME }}:ci-candidate-${{ matrix.arch }}'
@@ -360,7 +360,7 @@ jobs:
         shell: bash
         run: python3 .github/scripts/cve-diff.py versions.json "trivy-report-${{ matrix.arch }}.json" "cve-diff-${{ matrix.arch }}.json"
 
-      - name: Scan image with Trivy — SARIF for code scanning (${{ matrix.arch }})
+      - name: Scan image with Trivy - SARIF for code scanning (${{ matrix.arch }})
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: '${{ env.IMAGE_NAME }}:ci-candidate-${{ matrix.arch }}'
@@ -378,7 +378,7 @@ jobs:
           sarif_file: 'trivy-results-${{ matrix.arch }}.sarif'
           category: trivy-ignis-${{ matrix.arch }}
 
-      - name: Scan image with Trivy — HARD GATE (0 fixable findings of any severity, ${{ matrix.arch }})
+      - name: Scan image with Trivy - HARD GATE (0 fixable findings of any severity, ${{ matrix.arch }})
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: '${{ env.IMAGE_NAME }}:ci-candidate-${{ matrix.arch }}'
@@ -388,7 +388,7 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
 
-      - name: Scan SPDX SBOM with Grype — HARD GATE (0 fixable findings of any severity, ${{ matrix.arch }})
+      - name: Scan SPDX SBOM with Grype - HARD GATE (0 fixable findings of any severity, ${{ matrix.arch }})
         shell: bash
         env:
           ARCH: ${{ matrix.arch }}
@@ -652,7 +652,7 @@ jobs:
                 3) _delay=90 ;;
                 *) return 1 ;;
               esac
-              echo "registry op attempt ${_a} failed; retrying in ${_delay}s..." >&2
+              echo "registry op attempt ${_a} failed; retrying in ${_delay}s" >&2
               sleep "$_delay"
             done
             return 1
@@ -714,7 +714,7 @@ jobs:
                 3) _delay=90 ;;
                 *) return 1 ;;
               esac
-              echo "cosign attempt ${_a} failed; retrying in ${_delay}s..." >&2
+              echo "cosign attempt ${_a} failed; retrying in ${_delay}s" >&2
               sleep "$_delay"
             done
             return 1
@@ -767,7 +767,7 @@ jobs:
                 3) _delay=90 ;;
                 *) return 1 ;;
               esac
-              echo "registry op attempt ${_a} failed; retrying in ${_delay}s..." >&2
+              echo "registry op attempt ${_a} failed; retrying in ${_delay}s" >&2
               sleep "$_delay"
             done
             return 1
@@ -782,7 +782,7 @@ jobs:
                 3) _delay=90 ;;
                 *) return 1 ;;
               esac
-              echo "cosign attempt ${_a} failed; retrying in ${_delay}s..." >&2
+              echo "cosign attempt ${_a} failed; retrying in ${_delay}s" >&2
               sleep "$_delay"
             done
             return 1
@@ -1083,7 +1083,7 @@ jobs:
             _pushed_tmp=false
             for _attempt in 1 2 3; do
               if git push origin "$TMPBRANCH"; then _pushed_tmp=true; break; fi
-              echo "tmp branch push attempt ${_attempt} failed; retrying..." >&2
+              echo "tmp branch push attempt ${_attempt} failed; retrying" >&2
               sleep 5
             done
             [ "$_pushed_tmp" = "true" ] || { echo "ERROR: failed to push $TMPBRANCH after 3 attempts." >&2; exit 1; }
@@ -1192,7 +1192,7 @@ jobs:
           _pushed_main=false
           for _attempt in 1 2 3; do
             if git push origin "${TMPBRANCH}:main"; then _pushed_main=true; break; fi
-            echo "push attempt ${_attempt} failed; retrying..." >&2
+            echo "push attempt ${_attempt} failed; retrying" >&2
             sleep 5
           done
           if [ "$_pushed_main" != "true" ]; then

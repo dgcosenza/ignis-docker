@@ -1,4 +1,4 @@
-# Ignis — Hardened Debian 13 (trixie) / Node.js LTS Image
+# Ignis - Hardened Debian 13 (trixie) / Node.js LTS Image
 
 [![Daily CI](https://github.com/dgcosenza/ignis-docker/actions/workflows/daily.yml/badge.svg)](https://github.com/dgcosenza/ignis-docker/actions/workflows/daily.yml)
 [![OpenSSF Scorecard Workflow](https://github.com/dgcosenza/ignis-docker/actions/workflows/scorecard.yml/badge.svg)](https://github.com/dgcosenza/ignis-docker/actions/workflows/scorecard.yml)
@@ -31,7 +31,7 @@
 [![FNX Labs Catalog](https://img.shields.io/badge/catalog-FNX%20Labs-0b1020?logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
 [![Retention Policy](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fretention.json)](https://dgcosenza.github.io/#retention-policy)
 
-A hardened, rootless, multi-arch container image for **[Ignis](https://github.com/dgcosenza/ignis)** — a self-hosted startpage and categorized application dashboard forked from Flame-Revamped — built on **Debian 13 (`trixie-slim`)** and **Node.js LTS**, maintained by **Daniel G. Cosenza from FNX Labs**.
+A hardened, rootless, multi-arch container image for **[Ignis](https://github.com/dgcosenza/ignis)** - a self-hosted startpage and categorized application dashboard forked from Flame-Revamped - built on **Debian 13 (`trixie-slim`)** and **Node.js LTS**, maintained by **Daniel G. Cosenza from FNX Labs**.
 
 - **Docker Hub:** [`dgcosenza/ignis`](https://hub.docker.com/r/dgcosenza/ignis)
 - **GitHub Container Registry (GHCR):** [`ghcr.io/dgcosenza/ignis`](https://github.com/dgcosenza/ignis-docker/pkgs/container/ignis) (identical signed multi-arch digest)
@@ -47,7 +47,7 @@ A hardened, rootless, multi-arch container image for **[Ignis](https://github.co
 `dgcosenza/ignis`, maintained by **Daniel G. Cosenza from FNX Labs**, builds a commit-pinned release of [`dgcosenza/ignis`](https://github.com/dgcosenza/ignis) on **Debian 13 (`trixie-slim`)** + **Node.js 26 LTS**:
 
 - **Categorized Applications & Uniform Tiles:** Native `AppCategory` groups with drag-and-drop management, visibility controls, full search matching, and `ResizeObserver`-synchronized uniform tile heights.
-- **Built-In Midnight Dark Theme & Brand Icons:** Ships out of the box with the `ignis-midnight` dark palette (`#0B1020` / `#121A2F` / `#60A5FA`), theme-adaptive surface tokens, custom `flame.css` override compatibility, and compiled fire-flame favicons and Apple Touch icons.
+- **Built-In Midnight Collection & Dynamic Theme Engine:** Ships with the 10-theme Midnight Collection (`ignis-midnight`, `midnight-arctic`, `midnight-jade`, `midnight-emerald`, `midnight-amber`, `midnight-ember`, `midnight-crimson`, `midnight-amethyst`, `midnight-nord`, `midnight-obsidian`), `fnx-catalog`, and 16 classic themes, powered by a dynamic HSL + WCAG surface token engine, 0-RTT empty `flame.css` handling, and compiled fire-flame favicons and Apple Touch icons.
 - **100% Drop-In Flame Compatibility:** Seamlessly upgrades existing `pawelmalak/flame`, `AlexStapleton/Flame-Revamped`, and `dgcosenza/flame` volumes (`data/db.sqlite`, `data/config.json`, `data/themes.json`, `data/flame.css`, `data/.secret` / `data/secret.key`, `PASSWORD`, `PASSWORD_FILE`).
 - **Hardened Rootless Runtime:** Runs as non-root `node` (`1000:1000`) under `tini`, compiles native `sqlite3` from source against Debian 13 glibc, strips `npm`/`npx`/`corepack`/`yarn`, flattens the runtime rootfs (`100%` Dive efficiency), and enforces **0 npm audit findings** and **0 fixable CVEs of any severity** (Trivy + Grype on Syft SPDX SBOM).
 
@@ -86,7 +86,7 @@ Identical signed multi-arch digests are published to **Docker Hub** (`dgcosenza/
 | `<version>` (e.g. `1.0.0`) | Moving (release line) | Latest verified build in the `1.0.0` release line. |
 | `latest` | Moving | Latest verified Debian 13 / Node LTS build passing all audit, test, Trivy, and Grype gates. |
 
-**Retention policy:** Floating/series tags (`latest`, version series) and GitHub Releases are kept indefinitely; current + 2 prior upstream versions are protected; daily `*-YYYYMMDD` snapshots are retained for **30 days** (min 14) and `sha-*` tags for **14 days** (min 7), pruned weekly on Sundays — see the [FNX Labs Retention & Cleanup Policy](https://dgcosenza.github.io/#retention-policy).
+**Retention policy:** Floating/series tags (`latest`, version series) and GitHub Releases are kept indefinitely; current + 2 prior upstream versions are protected; daily `*-YYYYMMDD` snapshots are retained for **30 days** (min 14) and `sha-*` tags for **14 days** (min 7), pruned weekly on Sundays - see the [FNX Labs Retention & Cleanup Policy](https://dgcosenza.github.io/#retention-policy).
 
 **Production pinning:** Pin by **registry digest** rather than pulling unpinned `:latest`:
 
@@ -157,7 +157,7 @@ At startup, `/run/secrets/*` files are loaded into uppercase environment variabl
 | --- | --- | --- | --- |
 | `/app/data/db.sqlite` (+ `-wal`, `-shm`) | **Yes** | `1000:1000` | SQLite database (WAL mode): apps, app categories, bookmark categories, bookmarks, weather cache, `SequelizeMeta`. |
 | `/app/data/config.json` | **Yes** | `1000:1000` | UI and integration settings (title, theme, ordering, layout columns, widgets). |
-| `/app/data/themes.json` | **Yes** | `1000:1000` | Built-in (`ignis-midnight` + 16 classic themes) and custom color themes. |
+| `/app/data/themes.json` | **Yes** | `1000:1000` | Built-in (10 Midnight Collection themes + `fnx-catalog` + 16 classic themes) and custom color themes. |
 | `/app/data/customQueries.json` | **Yes** | `1000:1000` | Custom search bar providers and prefixes. |
 | `/app/data/.secret` *(or `secret.key`)* | **Yes (sensitive)** | `0600` `1000:1000` | Persistent HS256 JWT signing key. Never commit or print. |
 | `/app/data/flame.css` | **Yes** | `1000:1000` | Optional custom CSS overrides (copied to `/app/public/flame.css` at startup and on save). |
@@ -200,12 +200,12 @@ gh attestation verify oci://ghcr.io/dgcosenza/ignis:latest --owner dgcosenza
 
 ## Documentation
 
-- [`docs/MIGRATION.md`](https://github.com/dgcosenza/ignis-docker/blob/main/docs/MIGRATION.md) — Drop-in migration from Flame / Flame-Revamped
-- [`docs/BACKUP-RESTORE.md`](https://github.com/dgcosenza/ignis-docker/blob/main/docs/BACKUP-RESTORE.md) — SQLite WAL-safe backup and restore
-- [`docs/BUILD.md`](https://github.com/dgcosenza/ignis-docker/blob/main/docs/BUILD.md) — Local multi-stage Buildx instructions
-- [`docs/UPDATE-POLICY.md`](https://github.com/dgcosenza/ignis-docker/blob/main/docs/UPDATE-POLICY.md) — Daily automated security rebuild pipeline
-- [`docs/TROUBLESHOOTING.md`](https://github.com/dgcosenza/ignis-docker/blob/main/docs/TROUBLESHOOTING.md) — Common deployment diagnostics
-- [`SECURITY.md`](https://github.com/dgcosenza/ignis-docker/blob/main/SECURITY.md) — Vulnerability disclosure and scanning gates
+- [`docs/MIGRATION.md`](https://github.com/dgcosenza/ignis-docker/blob/main/docs/MIGRATION.md) - Drop-in migration from Flame / Flame-Revamped
+- [`docs/BACKUP-RESTORE.md`](https://github.com/dgcosenza/ignis-docker/blob/main/docs/BACKUP-RESTORE.md) - SQLite WAL-safe backup and restore
+- [`docs/BUILD.md`](https://github.com/dgcosenza/ignis-docker/blob/main/docs/BUILD.md) - Local multi-stage Buildx instructions
+- [`docs/UPDATE-POLICY.md`](https://github.com/dgcosenza/ignis-docker/blob/main/docs/UPDATE-POLICY.md) - Daily automated security rebuild pipeline
+- [`docs/TROUBLESHOOTING.md`](https://github.com/dgcosenza/ignis-docker/blob/main/docs/TROUBLESHOOTING.md) - Common deployment diagnostics
+- [`SECURITY.md`](https://github.com/dgcosenza/ignis-docker/blob/main/SECURITY.md) - Vulnerability disclosure and scanning gates
 
 ---
 
@@ -213,7 +213,7 @@ gh attestation verify oci://ghcr.io/dgcosenza/ignis:latest --owner dgcosenza
 
 This repository follows a clear packaging-vs-upstream license split:
 
-- **Container packaging, scripts, CI workflows, and documentation (`packaging: MIT`):** Licensed under the [MIT License](https://github.com/dgcosenza/ignis-docker/blob/main/LICENSE) — copyright **Daniel G. Cosenza from FNX Labs**.
-- **Bundled upstream software — Ignis (`dgcosenza/ignis`, forked from `AlexStapleton/Flame-Revamped` / `pawelmalak/flame`) (`upstream: MIT`):** Licensed under the [MIT License](https://github.com/dgcosenza/ignis/blob/main/LICENSE) with full attribution to Paweł Malak, Alex Stapleton, and Daniel G. Cosenza from FNX Labs.
+- **Container packaging, scripts, CI workflows, and documentation (`packaging: MIT`):** Licensed under the [MIT License](https://github.com/dgcosenza/ignis-docker/blob/main/LICENSE) - copyright **Daniel G. Cosenza from FNX Labs**.
+- **Bundled upstream software - Ignis (`dgcosenza/ignis`, forked from `AlexStapleton/Flame-Revamped` / `pawelmalak/flame`) (`upstream: MIT`):** Licensed under the [MIT License](https://github.com/dgcosenza/ignis/blob/main/LICENSE) with full attribution to Paweł Malak, Alex Stapleton, and Daniel G. Cosenza from FNX Labs.
 
 Full third-party notices are maintained in [`THIRD-PARTY-NOTICES.md`](https://github.com/dgcosenza/ignis-docker/blob/main/THIRD-PARTY-NOTICES.md). Release history is maintained in [`CHANGELOG.md`](https://github.com/dgcosenza/ignis-docker/blob/main/CHANGELOG.md).

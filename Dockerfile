@@ -3,8 +3,8 @@
 ARG NODE_BASE=node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 ARG NODE_VERSION=26.15.1
 ARG IGNIS_REPO=https://github.com/dgcosenza/ignis.git
-ARG IGNIS_VERSION=1.0.2
-ARG IGNIS_COMMIT=f33a6daed826eaec507169e62a0a5654b5292480
+ARG IGNIS_VERSION=1.0.4
+ARG IGNIS_COMMIT=9707949794780b83b203763294f9b3538292f320
 
 # ---- Stage 1: fetch pinned upstream Ignis source ----
 FROM ${NODE_BASE} AS source
@@ -56,11 +56,15 @@ RUN rm -rf /app/client \
     && node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); if (p.overrides) delete p.overrides.tar; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' \
     && npm update \
     && npm rebuild sqlite3 --build-from-source \
-    && node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.overrides={...(p.overrides||{}), tar:"^8.1.0"}; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' \
+    && node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.overrides=Object.assign({}, p.overrides, {tar:"^8.1.0"}); fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' \
     && npm install --no-audit --no-fund --ignore-scripts \
     && npm test \
     && npm prune --omit=dev \
-    && npm audit --omit=dev --audit-level=low
+    && npm audit --omit=dev --audit-level=low \
+    && rm -rf node_modules/sqlite3/build/Release/obj.target node_modules/sqlite3/build/Release/sqlite3.a node_modules/sqlite3/deps node_modules/sqlite3/src \
+    && strip --strip-unneeded node_modules/sqlite3/build/Release/node_sqlite3.node \
+    && find node_modules -type f \( -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' -o -name '*.map' \) -delete \
+    && node -e "const s=require('sqlite3'); new s.Database(':memory:').close(); require('@mdi/js')"
 
 # ---- Stage 4: hardened Debian 13 (trixie) + Node LTS runtime ----
 FROM ${NODE_BASE} AS runtime-root
@@ -81,6 +85,11 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends tini \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* \
+       /var/cache/apt/* \
+       /var/log/apt/* \
+       /var/log/dpkg.log \
+       /usr/share/man/* \
+       /usr/share/info/* \
        /usr/local/lib/node_modules/npm \
        /usr/local/lib/node_modules/corepack \
        /usr/local/bin/npm \

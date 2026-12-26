@@ -34,7 +34,7 @@ def sanitize_bullets(markdown_text: str, max_lines: int = 8) -> list[str]:
         if FORBIDDEN_RE and FORBIDDEN_RE.search(line):
             continue
         if len(line) > 180:
-            line = line[:177].rstrip() + "..."
+            line = line[:180].rstrip()
         bullets.append(line)
         if len(bullets) >= max_lines:
             break
@@ -123,7 +123,7 @@ def update_changelog(
     if not changed:
         return
 
-    heading = f"## [{version_label}] — {date_str}"
+    heading = f"## [{version_label}] - {date_str}"
     entry_lines = [heading, "", "### Automated Daily Build"]
     comps = meta.get("components") or {}
     if comps:
@@ -150,7 +150,7 @@ def update_changelog(
     entry_block = "\n".join(entry_lines)
 
     date_section_re = re.compile(
-        rf"^## \[[^\]]+\] — {re.escape(date_str)}\n+### Automated Daily Build\n.*?(?=\n---\n|\n## \[|\Z)",
+        rf"^## \[[^\]]+\] [-\u2014] {re.escape(date_str)}\n+### Automated Daily Build\n.*?(?=\n---\n|\n## \[|\Z)",
         re.MULTILINE | re.DOTALL,
     )
     if date_section_re.search(text):

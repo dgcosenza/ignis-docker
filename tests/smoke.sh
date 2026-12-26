@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Smoke test for dgcosenza/ignis: verifies non-root UID 1000 execution,
 # healthcheck.js pass/fail behavior, HTTP /, /health, /favicon.ico,
-# /icons/favicon.ico, and /api/app-categories responses, plus strict
-# 0600 permissions on generated data/.secret.
+# /icons/favicon.ico, /api/app-categories, and /api/themes (Midnight Collection)
+# responses, plus strict 0600 permissions on generated data/.secret.
 set -euo pipefail
 
 IMAGE="${1:-dgcosenza/ignis:ci-candidate}"
@@ -60,12 +60,20 @@ if docker exec -e PORT=5999 "$NAME" node /app/healthcheck.js; then
   exit 1
 fi
 
-# Verify HTTP 200 on /, /health, built-in icons, and categorized apps API
+# Verify HTTP 200 on /, /health, built-in icons, categorized apps API, and Midnight Collection themes
 curl -fsS http://127.0.0.1:15005/ | grep "<title>Ignis</title>" >/dev/null
 curl -fsS http://127.0.0.1:15005/health | grep '"status":"healthy"' >/dev/null
 curl -fsS -o /dev/null http://127.0.0.1:15005/favicon.ico
 curl -fsS -o /dev/null http://127.0.0.1:15005/icons/favicon.ico
 curl -fsS http://127.0.0.1:15005/api/app-categories | grep '"success":true' >/dev/null
+THEMES_JSON="$(curl -fsS http://127.0.0.1:15005/api/themes)"
+printf '%s' "$THEMES_JSON" | grep '"success":true' >/dev/null
+for theme in ignis-midnight midnight-emerald midnight-ember midnight-amethyst; do
+  printf '%s' "$THEMES_JSON" | grep "\"name\":\"${theme}\"" >/dev/null || {
+    echo "ERROR: missing expected built-in theme: ${theme}" >&2
+    exit 1
+  }
+done
 
 # Verify data/.secret created with strict mode 0600
 SECRET_MODE="$(stat -c '%a' "${TMPDATA}/.secret")"
