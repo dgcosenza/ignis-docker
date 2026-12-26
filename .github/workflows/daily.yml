@@ -45,8 +45,8 @@ concurrency:
 
 env:
   IMAGE_NAME: dgcosenza/ignis
-  IGNIS_VERSION_DEFAULT: '1.0.2'
-  IGNIS_COMMIT_DEFAULT: 'f33a6daed826eaec507169e62a0a5654b5292480'
+  IGNIS_VERSION_DEFAULT: '1.0.3'
+  IGNIS_COMMIT_DEFAULT: '2a12d6120dfef8780eecf882083e3bfb4a08ba32'
 
 jobs:
   public-check:
