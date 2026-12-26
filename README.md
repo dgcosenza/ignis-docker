@@ -64,14 +64,11 @@ A hardened, rootless, multi-arch container image for **[Ignis](https://github.co
 | Architectures | `linux/amd64, linux/arm64` |
 | Uncompressed size (per arch) | `amd64: 110.3 MB, arm64: 391.0 MB` |
 | Last verified build (UTC) | `2026-12-26` |
-| Published multi-arch digest | `dgcosenza/ignis@sha256:4287740d80ad22e64b1b9f2d6d5d8b2783c97653ab3d43784b19928194320f28` |
-| GHCR mirror | `ghcr.io/dgcosenza/ignis@sha256:4287740d80ad22e64b1b9f2d6d5d8b2783c97653ab3d43784b19928194320f28` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/ignis@sha256:4287740d80ad22e64b1b9f2d6d5d8b2783c97653ab3d43784b19928194320f28` |
+| Published multi-arch digest | `dgcosenza/ignis@sha256:942c78fefe4b89d08ccccc34a4e883fb4048f4b9a9e45f97d4233068ffdff44e` |
+| GHCR mirror | `ghcr.io/dgcosenza/ignis@sha256:942c78fefe4b89d08ccccc34a4e883fb4048f4b9a9e45f97d4233068ffdff44e` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/ignis@sha256:942c78fefe4b89d08ccccc34a4e883fb4048f4b9a9e45f97d4233068ffdff44e` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (16 upstream-unfixed) |
-
-**Recent upstream changes:**
-- Ignis commit updated from f33a6dae to 2a12d612.
 <!-- versions:end -->
 
 ---
