@@ -19,10 +19,12 @@ services:
       - "192.0.2.10:5005:5005"
     environment:
       - NODE_ENV=production
-      - PASSWORD_FILE=/run/secrets/password
+      - PASSWORD_HASH_FILE=/run/secrets/password_hash
       # Optional:
       # - REQUIRE_LOGIN=true
       # - USERNAME_FILE=/run/secrets/username
+      # - ARGON2_MAX_CONCURRENCY=2
+      # - SESSION_SECRET_FILE=/run/secrets/session_secret
       # - SHOW_APP_STATUS=true
       # - STATUS_CHECK_INTERVAL_SEC=60
       # - PORT=5005
@@ -30,7 +32,7 @@ services:
       # - CSP=on
       # - NODE_USE_ENV_PROXY=1
     secrets:
-      - password
+      - password_hash
     volumes:
       # Must be writable by uid 1000 / gid 1000 (`node`)
       - ./data:/app/data
@@ -49,5 +51,5 @@ services:
           memory: 256M
 
 secrets:
-  password:
-    file: ./secrets/password
+  password_hash:
+    file: ./secrets/password_hash

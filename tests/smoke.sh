@@ -12,11 +12,13 @@ NAME_LOGIN="ignis-ci-smoke-login-$$"
 TMPDATA="$(mktemp -d)"
 TMPDATA_LOGIN="$(mktemp -d)"
 COOKIE_JAR="$(mktemp)"
+PW_HASH_FILE=""
+REPLAY_JAR=""
 chmod 777 "$TMPDATA" "$TMPDATA_LOGIN"
 
 cleanup() {
   docker rm -f "$NAME" "$NAME_LOGIN" >/dev/null 2>&1 || true
-  rm -rf "$TMPDATA" "$TMPDATA_LOGIN" "$COOKIE_JAR" 2>/dev/null || true
+  rm -rf "$TMPDATA" "$TMPDATA_LOGIN" "$COOKIE_JAR" ${PW_HASH_FILE:+"$PW_HASH_FILE"} ${REPLAY_JAR:+"$REPLAY_JAR"} 2>/dev/null || true
 }
 trap cleanup EXIT
 
@@ -88,16 +90,31 @@ test "$SECRET_MODE" = "600"
 
 docker rm -f "$NAME" >/dev/null 2>&1 || true
 
-# Verify REQUIRE_LOGIN=true enforcement, cookie login, logout, and revocation replay protection
+# Verify REQUIRE_LOGIN=true enforcement with native OpenSSL Argon2id PASSWORD_HASH_FILE
+# (zero plaintext password in env), Sec-Fetch-Site CSRF rejection, cookie login,
+# logout, and restart-persistent SQLite jti revocation replay protection.
+PW_HASH_FILE="$(mktemp)"
+printf '%s\n' 'ci-smoke-login-password-only' | docker run --rm -i "$IMAGE" node /app/utils/hashPassword.js > "$PW_HASH_FILE"
+chmod 644 "$PW_HASH_FILE"
+grep -q '^\$argon2id\$v=19\$m=65536,t=4,p=1\$' "$PW_HASH_FILE"
+
 docker run -d --name "$NAME_LOGIN" \
   --security-opt no-new-privileges:true \
   -p 127.0.0.1:15006:5005 \
-  -e PASSWORD="ci-smoke-login-password-only" \
+  -e PASSWORD_HASH_FILE="/run/secrets/password_hash" \
   -e REQUIRE_LOGIN="true" \
+  -v "${PW_HASH_FILE}:/run/secrets/password_hash:ro" \
   -v "${TMPDATA_LOGIN}:/app/data" \
   "$IMAGE"
 
 wait_healthy "$NAME_LOGIN"
+
+# Confirm zero plaintext PASSWORD env var in container config
+if docker inspect "$NAME_LOGIN" --format '{{json .Config.Env}}' | grep -q '"PASSWORD='; then
+  echo "ERROR: plaintext PASSWORD env var found in PASSWORD_HASH_FILE container" >&2
+  rm -f "$PW_HASH_FILE"
+  exit 1
+fi
 
 curl -fsS http://127.0.0.1:15006/health | grep '"status":"healthy"' >/dev/null
 curl -fsS http://127.0.0.1:15006/api/auth/session | grep '"requireLogin":true' >/dev/null
@@ -107,6 +124,13 @@ test "$UNAUTH_CODE" = "401"
 
 UNAUTH_STATUS_CODE="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:15006/api/apps/status)"
 test "$UNAUTH_STATUS_CODE" = "401"
+
+CSRF_CODE="$(curl -s -o /dev/null -w '%{http_code}' \
+  -H 'Content-Type: application/json' \
+  -H 'Sec-Fetch-Site: cross-site' \
+  -d '{"password":"ci-smoke-login-password-only","duration":"1d"}' \
+  http://127.0.0.1:15006/api/auth/login)"
+test "$CSRF_CODE" = "403"
 
 curl -fsS -c "$COOKIE_JAR" \
   -H 'Content-Type: application/json' \
@@ -119,7 +143,7 @@ test "$AUTH_CODE" = "200"
 
 curl -fsS -b "$COOKIE_JAR" http://127.0.0.1:15006/api/apps/status | grep '"enabled":true' >/dev/null
 
-# Save cookie before logout to verify server-side jti revocation blocks replay
+# Save cookie before logout to verify restart-persistent SQLite jti revocation blocks replay
 REPLAY_JAR="$(mktemp)"
 cp "$COOKIE_JAR" "$REPLAY_JAR"
 
@@ -129,7 +153,14 @@ curl -fsS -b "$COOKIE_JAR" -c "$COOKIE_JAR" \
   http://127.0.0.1:15006/api/auth/logout | grep '"authenticated":false' >/dev/null
 
 REPLAY_CODE="$(curl -s -b "$REPLAY_JAR" -o /dev/null -w '%{http_code}' http://127.0.0.1:15006/api/apps)"
-rm -f "$REPLAY_JAR"
 test "$REPLAY_CODE" = "401"
 
-echo "Smoke test passed (uid=${UID_ACTUAL}, secret_mode=${SECRET_MODE}, require_login_gate=ok)."
+# Restart container and confirm revoked jti STILL fails with 401 from SQLite WAL
+docker restart "$NAME_LOGIN" >/dev/null
+wait_healthy "$NAME_LOGIN"
+
+REPLAY_AFTER_RESTART="$(curl -s -b "$REPLAY_JAR" -o /dev/null -w '%{http_code}' http://127.0.0.1:15006/api/apps)"
+rm -f "$REPLAY_JAR" "$PW_HASH_FILE"
+test "$REPLAY_AFTER_RESTART" = "401"
+
+echo "Smoke test passed (uid=${UID_ACTUAL}, secret_mode=${SECRET_MODE}, argon2id_hash_file=ok, restart_revocation=ok)."

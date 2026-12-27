@@ -133,24 +133,29 @@ See [`docker-compose.example.yml`](https://github.com/dgcosenza/ignis-docker/blo
 
 ## Environment Variables
 
-At startup, `/run/secrets/*` files are loaded into uppercase environment variables first, followed by explicit `*_FILE` variables (`PASSWORD_FILE`, `USERNAME_FILE`, `SECRET_FILE`).
+At startup, `/run/secrets/*` files are loaded into uppercase environment variables first, followed by explicit `*_FILE` variables (`PASSWORD_HASH_FILE`, `PASSWORD_FILE`, `USERNAME_FILE`, `SESSION_SECRET_FILE`, `SECRET_FILE`).
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `PASSWORD` | Yes* | *(none)* | Admin password. Ignis refuses to start if unset via env, `PASSWORD_FILE`, or `/run/secrets/password`. Changing it invalidates active sessions. |
-| `PASSWORD_FILE` | Yes* | *(unset)* | Path to a file containing the admin password (trimmed). Preferred over plaintext `PASSWORD` (e.g. `/run/secrets/password`). |
+| `PASSWORD_HASH_FILE` | Recommended* | *(unset)* | Path to a file containing an RFC 9106 Argon2id PHC hash (`$argon2id$v=19$m=65536,t=4,p=1$...`). Takes precedence over `PASSWORD` / `PASSWORD_FILE` with zero plaintext password in container env. Generate with `docker run --rm -i dgcosenza/ignis:latest node /app/utils/hashPassword.js`. |
+| `PASSWORD_HASH` | Optional* | *(unset)* | RFC 9106 Argon2id PHC hash string (takes precedence over legacy `PASSWORD` / `PASSWORD_FILE`). |
+| `PASSWORD` | Legacy* | *(none)* | Legacy plaintext admin password. Hashed once into memory with Argon2id on startup and cleared from `process.env`. Ignis refuses to start if neither `PASSWORD_HASH` nor `PASSWORD` is supplied. |
+| `PASSWORD_FILE` | Legacy* | *(unset)* | Path to a file containing the legacy plaintext admin password (trimmed). |
+| `ARGON2_MAX_CONCURRENCY` | No | `2` | Maximum concurrent Argon2id verifications (clamped `1..8`, keeping peak Argon2id memory bounded to `128 MiB` in a `256 MiB` container). |
 | `USERNAME` | No | *(unset)* | Optional admin username. When set, login requires matching username and password (constant-time comparison). |
 | `USERNAME_FILE` | No | *(unset)* | Path to a file containing the optional admin username (e.g. `/run/secrets/username`). |
 | `REQUIRE_LOGIN` | No | *(unset)* | Set to `true`/`1` to require login before viewing the dashboard, private APIs, `/uploads/*`, and `/socket` (locks Settings toggle); `false`/`0` to disable; unset defers to `config.json` (defaults to `false`). |
-| `SECRET` | No | Auto-generated | HS256 JWT signing key. When unset (or `CHANGE_ME`), Ignis loads `data/.secret` (or `data/secret.key`), or generates a 64-byte random hex key in `data/.secret` (`0600`). |
-| `SECRET_FILE` | No | *(unset)* | Path to a file containing the JWT signing key. |
+| `SESSION_SECRET` | No | *(unset)* | Optional dedicated HS256 JWT signing secret decoupled from legacy `SECRET` and password credentials. |
+| `SESSION_SECRET_FILE` | No | *(unset)* | Path to a file containing the dedicated JWT signing secret. |
+| `SECRET` | No | Auto-generated | HS256 JWT signing key fallback. When unset (or `CHANGE_ME`), Ignis loads `data/.secret` (or `data/secret.key`), or generates a 64-byte random hex key in `data/.secret` (`0600`). |
+| `SECRET_FILE` | No | *(unset)* | Path to a file containing the JWT signing key fallback. |
 | `PORT` | No | `5005` | Internal HTTP/WebSocket listening port (also read by `/app/healthcheck.js`). |
 | `NODE_ENV` | No | `production` | Node runtime mode (`production` in image; `development` for local debugging only). |
-| `TRUST_PROXY` | No | `false` | Trusted reverse-proxy hop count (e.g. `1` behind nginx/Traefik) so rate limiting and `access.log` see real client IPs. |
+| `TRUST_PROXY` | No | `false` | Trusted reverse-proxy hop count (e.g. `1` behind nginx/Traefik) so persistent SQLite rate limiting and `access.log` see real client IPs. |
 | `CSP` | No | `on` | Set to `off` to disable the `Content-Security-Policy` header (logs a startup warning). |
 | `NODE_USE_ENV_PROXY` | No | *(unset)* | Set to `1` to route outbound Weather/Pi-hole/Calendar requests via `HTTP_PROXY` / `HTTPS_PROXY`. |
 
-*\*At least one of `PASSWORD`, `PASSWORD_FILE`, or `/run/secrets/password` is required.*
+*\*At least one of `PASSWORD_HASH_FILE`, `PASSWORD_HASH`, `PASSWORD_FILE`, `PASSWORD`, `/run/secrets/password_hash`, or `/run/secrets/password` is required.*
 
 ---
 
