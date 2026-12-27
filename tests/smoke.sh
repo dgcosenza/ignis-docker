@@ -105,6 +105,9 @@ curl -fsS http://127.0.0.1:15006/api/auth/session | grep '"requireLogin":true' >
 UNAUTH_CODE="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:15006/api/apps)"
 test "$UNAUTH_CODE" = "401"
 
+UNAUTH_STATUS_CODE="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:15006/api/apps/status)"
+test "$UNAUTH_STATUS_CODE" = "401"
+
 curl -fsS -c "$COOKIE_JAR" \
   -H 'Content-Type: application/json' \
   -H 'X-Requested-With: ignis' \
@@ -113,6 +116,8 @@ curl -fsS -c "$COOKIE_JAR" \
 
 AUTH_CODE="$(curl -s -b "$COOKIE_JAR" -o /dev/null -w '%{http_code}' http://127.0.0.1:15006/api/apps)"
 test "$AUTH_CODE" = "200"
+
+curl -fsS -b "$COOKIE_JAR" http://127.0.0.1:15006/api/apps/status | grep '"enabled":true' >/dev/null
 
 # Save cookie before logout to verify server-side jti revocation blocks replay
 REPLAY_JAR="$(mktemp)"

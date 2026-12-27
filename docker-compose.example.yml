@@ -23,6 +23,8 @@ services:
       # Optional:
       # - REQUIRE_LOGIN=true
       # - USERNAME_FILE=/run/secrets/username
+      # - SHOW_APP_STATUS=true
+      # - STATUS_CHECK_INTERVAL_SEC=60
       # - PORT=5005
       # - TRUST_PROXY=1
       # - CSP=on
