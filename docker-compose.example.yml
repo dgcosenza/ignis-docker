@@ -21,6 +21,8 @@ services:
       - NODE_ENV=production
       - PASSWORD_FILE=/run/secrets/password
       # Optional:
+      # - REQUIRE_LOGIN=true
+      # - USERNAME_FILE=/run/secrets/username
       # - PORT=5005
       # - TRUST_PROXY=1
       # - CSP=on

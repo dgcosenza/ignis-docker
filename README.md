@@ -136,12 +136,15 @@ See [`docker-compose.example.yml`](https://github.com/dgcosenza/ignis-docker/blo
 
 ## Environment Variables
 
-At startup, `/run/secrets/*` files are loaded into uppercase environment variables first, followed by explicit `*_FILE` variables (`PASSWORD_FILE`, `SECRET_FILE`).
+At startup, `/run/secrets/*` files are loaded into uppercase environment variables first, followed by explicit `*_FILE` variables (`PASSWORD_FILE`, `USERNAME_FILE`, `SECRET_FILE`).
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
 | `PASSWORD` | Yes* | *(none)* | Admin password. Ignis refuses to start if unset via env, `PASSWORD_FILE`, or `/run/secrets/password`. Changing it invalidates active sessions. |
 | `PASSWORD_FILE` | Yes* | *(unset)* | Path to a file containing the admin password (trimmed). Preferred over plaintext `PASSWORD` (e.g. `/run/secrets/password`). |
+| `USERNAME` | No | *(unset)* | Optional admin username. When set, login requires matching username and password (constant-time comparison). |
+| `USERNAME_FILE` | No | *(unset)* | Path to a file containing the optional admin username (e.g. `/run/secrets/username`). |
+| `REQUIRE_LOGIN` | No | *(unset)* | Set to `true`/`1` to require login before viewing the dashboard, private APIs, `/uploads/*`, and `/socket` (locks Settings toggle); `false`/`0` to disable; unset defers to `config.json` (defaults to `false`). |
 | `SECRET` | No | Auto-generated | HS256 JWT signing key. When unset (or `CHANGE_ME`), Ignis loads `data/.secret` (or `data/secret.key`), or generates a 64-byte random hex key in `data/.secret` (`0600`). |
 | `SECRET_FILE` | No | *(unset)* | Path to a file containing the JWT signing key. |
 | `PORT` | No | `5005` | Internal HTTP/WebSocket listening port (also read by `/app/healthcheck.js`). |

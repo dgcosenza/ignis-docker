@@ -1,20 +1,50 @@
 #!/usr/bin/env bash
 # Smoke test for dgcosenza/ignis: verifies non-root UID 1000 execution,
 # healthcheck.js pass/fail behavior, HTTP /, /health, /favicon.ico,
-# /icons/favicon.ico, /api/app-categories, and /api/themes (Midnight Collection)
-# responses, plus strict 0600 permissions on generated data/.secret.
+# /icons/favicon.ico, /api/app-categories, /api/themes (Midnight Collection),
+# /api/auth/session, REQUIRE_LOGIN=true enforcement (401 + login/cookie/logout/replay),
+# and strict 0600 permissions on generated data/.secret.
 set -euo pipefail
 
 IMAGE="${1:-dgcosenza/ignis:ci-candidate}"
 NAME="ignis-ci-smoke-$$"
+NAME_LOGIN="ignis-ci-smoke-login-$$"
 TMPDATA="$(mktemp -d)"
-chmod 777 "$TMPDATA"
+TMPDATA_LOGIN="$(mktemp -d)"
+COOKIE_JAR="$(mktemp)"
+chmod 777 "$TMPDATA" "$TMPDATA_LOGIN"
 
 cleanup() {
-  docker rm -f "$NAME" >/dev/null 2>&1 || true
-  rm -rf "$TMPDATA" 2>/dev/null || true
+  docker rm -f "$NAME" "$NAME_LOGIN" >/dev/null 2>&1 || true
+  rm -rf "$TMPDATA" "$TMPDATA_LOGIN" "$COOKIE_JAR" 2>/dev/null || true
 }
 trap cleanup EXIT
+
+wait_healthy() {
+  local cname="$1"
+  local status=""
+  for _ in $(seq 1 45); do
+    if [ -z "$(docker ps -q --filter "name=^/${cname}$")" ]; then
+      echo "ERROR: ${cname} container exited prematurely:" >&2
+      docker logs "$cname" >&2 || true
+      exit 1
+    fi
+    status="$(docker inspect --format '{{.State.Health.Status}}' "$cname" 2>/dev/null || echo starting)"
+    if [ "$status" = "healthy" ]; then
+      return 0
+    fi
+    if [ "$status" = "unhealthy" ]; then
+      echo "ERROR: ${cname} container became unhealthy" >&2
+      docker inspect --format '{{json .State.Health}}' "$cname" >&2 || true
+      docker logs "$cname" >&2 || true
+      exit 1
+    fi
+    sleep 2
+  done
+  echo "ERROR: ${cname} container did not reach Docker healthy status (last=${status})" >&2
+  docker inspect --format '{{json .State.Health}}' "$cname" >&2 || true
+  exit 1
+}
 
 docker run -d --name "$NAME" \
   --security-opt no-new-privileges:true \
@@ -27,31 +57,7 @@ docker run -d --name "$NAME" \
 UID_ACTUAL="$(docker exec "$NAME" id -u)"
 test "$UID_ACTUAL" = "1000"
 
-# Wait for Docker's built-in HEALTHCHECK to report status=healthy
-HEALTH_STATUS=""
-for _ in $(seq 1 45); do
-  if [ -z "$(docker ps -q --filter "name=^/${NAME}$")" ]; then
-    echo "ERROR: ignis container exited prematurely:" >&2
-    docker logs "$NAME" >&2 || true
-    exit 1
-  fi
-  HEALTH_STATUS="$(docker inspect --format '{{.State.Health.Status}}' "$NAME" 2>/dev/null || echo starting)"
-  if [ "$HEALTH_STATUS" = "healthy" ]; then
-    break
-  fi
-  if [ "$HEALTH_STATUS" = "unhealthy" ]; then
-    echo "ERROR: ignis container became unhealthy" >&2
-    docker inspect --format '{{json .State.Health}}' "$NAME" >&2 || true
-    docker logs "$NAME" >&2 || true
-    exit 1
-  fi
-  sleep 2
-done
-if [ "$HEALTH_STATUS" != "healthy" ]; then
-  echo "ERROR: ignis container did not reach Docker healthy status (last=${HEALTH_STATUS})" >&2
-  docker inspect --format '{{json .State.Health}}' "$NAME" >&2 || true
-  exit 1
-fi
+wait_healthy "$NAME"
 docker exec "$NAME" node /app/healthcheck.js
 
 # Prove healthcheck fails on a dead port (negative test)
@@ -60,9 +66,10 @@ if docker exec -e PORT=5999 "$NAME" node /app/healthcheck.js; then
   exit 1
 fi
 
-# Verify HTTP 200 on /, /health, built-in icons, categorized apps API, and Midnight Collection themes
+# Verify HTTP 200 on /, /health, /api/auth/session, icons, apps API, and Midnight Collection themes
 curl -fsS http://127.0.0.1:15005/ | grep "<title>Ignis</title>" >/dev/null
 curl -fsS http://127.0.0.1:15005/health | grep '"status":"healthy"' >/dev/null
+curl -fsS http://127.0.0.1:15005/api/auth/session | grep '"requireLogin":false' >/dev/null
 curl -fsS -o /dev/null http://127.0.0.1:15005/favicon.ico
 curl -fsS -o /dev/null http://127.0.0.1:15005/icons/favicon.ico
 curl -fsS http://127.0.0.1:15005/api/app-categories | grep '"success":true' >/dev/null
@@ -79,4 +86,45 @@ done
 SECRET_MODE="$(stat -c '%a' "${TMPDATA}/.secret")"
 test "$SECRET_MODE" = "600"
 
-echo "Smoke test passed (uid=${UID_ACTUAL}, secret_mode=${SECRET_MODE})."
+docker rm -f "$NAME" >/dev/null 2>&1 || true
+
+# Verify REQUIRE_LOGIN=true enforcement, cookie login, logout, and revocation replay protection
+docker run -d --name "$NAME_LOGIN" \
+  --security-opt no-new-privileges:true \
+  -p 127.0.0.1:15006:5005 \
+  -e PASSWORD="ci-smoke-login-password-only" \
+  -e REQUIRE_LOGIN="true" \
+  -v "${TMPDATA_LOGIN}:/app/data" \
+  "$IMAGE"
+
+wait_healthy "$NAME_LOGIN"
+
+curl -fsS http://127.0.0.1:15006/health | grep '"status":"healthy"' >/dev/null
+curl -fsS http://127.0.0.1:15006/api/auth/session | grep '"requireLogin":true' >/dev/null
+
+UNAUTH_CODE="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:15006/api/apps)"
+test "$UNAUTH_CODE" = "401"
+
+curl -fsS -c "$COOKIE_JAR" \
+  -H 'Content-Type: application/json' \
+  -H 'X-Requested-With: ignis' \
+  -d '{"password":"ci-smoke-login-password-only","duration":"1d"}' \
+  http://127.0.0.1:15006/api/auth/login | grep '"authenticated":true' >/dev/null
+
+AUTH_CODE="$(curl -s -b "$COOKIE_JAR" -o /dev/null -w '%{http_code}' http://127.0.0.1:15006/api/apps)"
+test "$AUTH_CODE" = "200"
+
+# Save cookie before logout to verify server-side jti revocation blocks replay
+REPLAY_JAR="$(mktemp)"
+cp "$COOKIE_JAR" "$REPLAY_JAR"
+
+curl -fsS -b "$COOKIE_JAR" -c "$COOKIE_JAR" \
+  -X POST \
+  -H 'X-Requested-With: ignis' \
+  http://127.0.0.1:15006/api/auth/logout | grep '"authenticated":false' >/dev/null
+
+REPLAY_CODE="$(curl -s -b "$REPLAY_JAR" -o /dev/null -w '%{http_code}' http://127.0.0.1:15006/api/apps)"
+rm -f "$REPLAY_JAR"
+test "$REPLAY_CODE" = "401"
+
+echo "Smoke test passed (uid=${UID_ACTUAL}, secret_mode=${SECRET_MODE}, require_login_gate=ok)."
