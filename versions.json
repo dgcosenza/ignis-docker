@@ -3,21 +3,21 @@
   "upstream_name": "dgcosenza/ignis",
   "upstream_license": "MIT",
   "packaging_license": "MIT",
-  "upstream_version": "1.2.0",
-  "upstream_commit": "b28b7ce46ca528fabc99d027e88c663df5f97df3",
-  "changelog_version": "1.2.0-b28b7ce4",
+  "upstream_version": "1.3.0",
+  "upstream_commit": "3ecb3feabfd794039bcd43acf55bc872e36f01f9",
+  "changelog_version": "1.3.0-3ecb3fea",
   "architectures": [
     "linux/amd64",
     "linux/arm64"
   ],
   "sizes_mb": {
-    "amd64": "100.8",
+    "amd64": "100.9",
     "arm64": "341.3"
   },
   "signed": true,
   "slsa_provenance": true,
   "components": {
-    "Ignis": "1.2.0 (b28b7ce4)",
+    "Ignis": "1.3.0 (3ecb3fea)",
     "Node.js LTS": "26.15.1",
     "Base OS": "Debian 13.8 (trixie-slim)"
   },
@@ -25,9 +25,9 @@
   "base_digest": "sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e",
   "debian_version": "13.8",
   "build_date": "2026-12-27",
-  "built_at_utc": "2026-12-27T06:21:42Z",
-  "image_digest": "dgcosenza/ignis@sha256:aa472ed5d2351b3f7a81bff922c45586049a2531341e29c25580fdcbfce09b52",
-  "ghcr_digest": "ghcr.io/dgcosenza/ignis@sha256:aa472ed5d2351b3f7a81bff922c45586049a2531341e29c25580fdcbfce09b52",
+  "built_at_utc": "2026-12-27T07:07:14Z",
+  "image_digest": "dgcosenza/ignis@sha256:526758dd0b58595a7163cf5e5ad0402be9f30129489440078a9686a6528f2610",
+  "ghcr_digest": "ghcr.io/dgcosenza/ignis@sha256:526758dd0b58595a7163cf5e5ad0402be9f30129489440078a9686a6528f2610",
   "fixable_critical_high": 0,
   "unfixed_cves": [
     "CVE-2025-69720",
