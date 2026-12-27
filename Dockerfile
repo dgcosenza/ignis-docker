@@ -52,13 +52,13 @@ COPY --from=source /src/ ./
 # before enforcing the patched tar@8 override (node-gyp uses tar@7 streaming
 # extract for Node headers), then run the full test suite, prune devDependencies,
 # and fail the build on any npm audit finding.
-RUN rm -rf /app/client \
-    && node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); if (p.overrides) delete p.overrides.tar; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' \
+RUN node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); if (p.overrides) delete p.overrides.tar; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' \
     && npm update \
     && npm rebuild sqlite3 --build-from-source \
     && node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.overrides=Object.assign({}, p.overrides, {tar:"^8.1.0"}); fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' \
     && npm install --no-audit --no-fund --ignore-scripts \
     && npm test \
+    && rm -rf /app/client \
     && npm prune --omit=dev \
     && npm audit --omit=dev --audit-level=low \
     && rm -rf node_modules/sqlite3/build/Release/obj.target node_modules/sqlite3/build/Release/sqlite3.a node_modules/sqlite3/deps node_modules/sqlite3/src \
