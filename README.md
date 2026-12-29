@@ -58,20 +58,20 @@ A hardened, rootless, multi-arch container image for **[Ignis](https://github.co
 <!-- versions:start -->
 | Component | Resolved Version |
 | --- | --- |
-| Ignis | `1.3.1 (2105db36)` |
+| Ignis | `1.3.2 (ede8f40b)` |
 | Node.js LTS | `26.15.1` |
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
 | Uncompressed size (per arch) | `amd64: 100.9 MB, arm64: 341.4 MB` |
 | Last verified build (UTC) | `2026-12-29` |
-| Published multi-arch digest | `dgcosenza/ignis@sha256:a6342bb9204c6bad7caf9efca79f3b6fc53a77497cafbcb7630aac006ee595d2` |
-| GHCR mirror | `ghcr.io/dgcosenza/ignis@sha256:a6342bb9204c6bad7caf9efca79f3b6fc53a77497cafbcb7630aac006ee595d2` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/ignis@sha256:a6342bb9204c6bad7caf9efca79f3b6fc53a77497cafbcb7630aac006ee595d2` |
+| Published multi-arch digest | `dgcosenza/ignis@sha256:5d612e6ce430e442bc7d10513ef473523417a756b3a1de03aea460975074b3f8` |
+| GHCR mirror | `ghcr.io/dgcosenza/ignis@sha256:5d612e6ce430e442bc7d10513ef473523417a756b3a1de03aea460975074b3f8` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/ignis@sha256:5d612e6ce430e442bc7d10513ef473523417a756b3a1de03aea460975074b3f8` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (16 upstream-unfixed) |
 
 **Recent upstream changes:**
-- Ignis commit updated from 3ecb3fea to 2105db36.
+- Ignis commit updated from 2105db36 to ede8f40b.
 <!-- versions:end -->
 
 ---
