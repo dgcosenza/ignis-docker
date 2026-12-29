@@ -96,6 +96,7 @@ docker rm -f "$NAME" >/dev/null 2>&1 || true
 PW_HASH_FILE="$(mktemp)"
 printf '%s\n' 'ci-smoke-login-password-only' | docker run --rm -i "$IMAGE" node /app/utils/hashPassword.js > "$PW_HASH_FILE"
 chmod 644 "$PW_HASH_FILE"
+# shellcheck disable=SC2016
 grep -q '^\$argon2id\$v=19\$m=65536,t=4,p=1\$' "$PW_HASH_FILE"
 
 docker run -d --name "$NAME_LOGIN" \
@@ -110,7 +111,8 @@ docker run -d --name "$NAME_LOGIN" \
 wait_healthy "$NAME_LOGIN"
 
 # Confirm zero plaintext PASSWORD env var in container config
-if docker inspect "$NAME_LOGIN" --format '{{json .Config.Env}}' | grep -q '"PASSWORD='; then
+ENV_JSON="$(docker inspect "$NAME_LOGIN" --format '{{json .Config.Env}}')"
+if grep -Fq '"PASSWORD=' <<< "$ENV_JSON"; then
   echo "ERROR: plaintext PASSWORD env var found in PASSWORD_HASH_FILE container" >&2
   rm -f "$PW_HASH_FILE"
   exit 1
