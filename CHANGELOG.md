@@ -6,15 +6,15 @@ All notable changes to the `dgcosenza/ignis` hardened container image are docume
 
 <!-- changelog:auto -->
 
-## [1.3.2-ede8f40b] - 2026-12-31
+## [1.4.1-8955eda0] - 2026-12-31
 
 ### Automated Daily Build
-- Verified components: Ignis `1.3.2 (ede8f40b)`, Node.js LTS `26.15.1`, Base OS `Debian 13.8 (trixie-slim)`.
+- Verified components: Ignis `1.4.1 (8955eda0)`, Node.js LTS `26.15.1`, Base OS `Debian 13.8 (trixie-slim)`.
 - Architectures verified: `linux/amd64, linux/arm64` (native smoke tests + Dive efficiency gate).
-- Upstream status: no new upstream release since previous build; refreshed base OS and dependencies.
+- Upstream changes:
+  - Ignis commit updated from ede8f40b to 8955eda0.
 - Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (17 upstream-unfixed).
-- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/ignis@sha256:75014b42369ec9c94debd68d40e984c863f447be3f8a4419ce6cad5093e8e87a` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
-
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/ignis@sha256:8c9b65741cfb5ae89068f61985e404b913bae2acbc1b3253f2836ac07daff7d7` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
 ---
 
 ## [1.3.2-ede8f40b] - 2026-12-30
