@@ -142,8 +142,13 @@ At startup, `/run/secrets/*` files are loaded into uppercase environment variabl
 | `PASSWORD` | Legacy* | *(none)* | Legacy plaintext admin password. Hashed once into memory with Argon2id on startup and cleared from `process.env`. Ignis refuses to start if neither `PASSWORD_HASH` nor `PASSWORD` is supplied. |
 | `PASSWORD_FILE` | Legacy* | *(unset)* | Path to a file containing the legacy plaintext admin password (trimmed). |
 | `ARGON2_MAX_CONCURRENCY` | No | `2` | Maximum concurrent Argon2id verifications (clamped `1..8`, keeping peak Argon2id memory bounded to `128 MiB` in a `256 MiB` container). |
-| `USERNAME` | No | *(unset)* | Optional admin username. When set, login requires matching username and password (constant-time comparison). |
+| `USERNAME` | No | *(unset)* | Optional admin username. When set, login requires matching username (or configured email alias) and password (constant-time comparison). |
 | `USERNAME_FILE` | No | *(unset)* | Path to a file containing the optional admin username (e.g. `/run/secrets/username`). |
+| `LOGIN_EMAIL` | No | *(unset)* | Optional login email alias (`IGNIS_EMAIL` also supported; also editable under Settings -> About -> Account Security). |
+| `IGNIS_WEBAUTHN_RP_ID` | No | *(auto)* | Optional WebAuthn Passkey Relying Party domain override (derived automatically from sanitized request `X-Forwarded-Host` / `Host` when unset). |
+| `IGNIS_WEBAUTHN_ORIGIN` | No | *(auto)* | Optional comma-separated WebAuthn allowed origin override (derived automatically from sanitized request host + `https://` when unset). |
+| `AUTH_TITLE` | No | `Ignis` | Optional login page and browser tab title branding (`LOGIN_TITLE` alias also supported; falls back to `config.customTitle` or `Ignis`). |
+| `AUTH_SUBTITLE` | No | `Self-Hosted Startpage` | Optional login page subtitle branding (`LOGIN_SUBTITLE` alias also supported). |
 | `REQUIRE_LOGIN` | No | *(unset)* | Set to `true`/`1` to require login before viewing the dashboard, private APIs, `/uploads/*`, and `/socket` (locks Settings toggle); `false`/`0` to disable; unset defers to `config.json` (defaults to `false`). |
 | `SESSION_SECRET` | No | *(unset)* | Optional dedicated HS256 JWT signing secret decoupled from legacy `SECRET` and password credentials. |
 | `SESSION_SECRET_FILE` | No | *(unset)* | Path to a file containing the dedicated JWT signing secret. |

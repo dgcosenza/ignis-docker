@@ -22,7 +22,12 @@ services:
       - PASSWORD_HASH_FILE=/run/secrets/password_hash
       # Optional:
       # - REQUIRE_LOGIN=true
+      # - AUTH_TITLE=Ignis
+      # - AUTH_SUBTITLE=Self-Hosted Startpage
       # - USERNAME_FILE=/run/secrets/username
+      # - LOGIN_EMAIL=admin@example.com
+      # - IGNIS_WEBAUTHN_RP_ID=
+      # - IGNIS_WEBAUTHN_ORIGIN=
       # - ARGON2_MAX_CONCURRENCY=2
       # - SESSION_SECRET_FILE=/run/secrets/session_secret
       # - SHOW_APP_STATUS=true

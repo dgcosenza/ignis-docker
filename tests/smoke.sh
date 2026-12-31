@@ -104,6 +104,8 @@ docker run -d --name "$NAME_LOGIN" \
   -p 127.0.0.1:15006:5005 \
   -e PASSWORD_HASH_FILE="/run/secrets/password_hash" \
   -e REQUIRE_LOGIN="true" \
+  -e AUTH_TITLE="Ignis Smoke Brand" \
+  -e AUTH_SUBTITLE="Custom Smoke Subtitle" \
   -v "${PW_HASH_FILE}:/run/secrets/password_hash:ro" \
   -v "${TMPDATA_LOGIN}:/app/data" \
   "$IMAGE"
@@ -120,6 +122,9 @@ fi
 
 curl -fsS http://127.0.0.1:15006/health | grep '"status":"healthy"' >/dev/null
 curl -fsS http://127.0.0.1:15006/api/auth/session | grep '"requireLogin":true' >/dev/null
+curl -fsS http://127.0.0.1:15006/api/auth/session | grep '"authTitle":"Ignis Smoke Brand"' >/dev/null
+curl -fsS http://127.0.0.1:15006/api/auth/session | grep '"authSubtitle":"Custom Smoke Subtitle"' >/dev/null
+curl -fsS -X POST -H 'Host: localhost:15006' -H 'Content-Type: application/json' -H 'X-Requested-With: ignis' -d '{}' http://127.0.0.1:15006/api/auth/passkey/login/options | grep '"rpId":"localhost"' >/dev/null
 
 UNAUTH_CODE="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:15006/api/apps)"
 test "$UNAUTH_CODE" = "401"
