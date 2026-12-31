@@ -63,12 +63,12 @@ A hardened, rootless, multi-arch container image for **[Ignis](https://github.co
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
 | Uncompressed size (per arch) | `amd64: 100.9 MB, arm64: 341.4 MB` |
-| Last verified build (UTC) | `2026-12-30` |
-| Published multi-arch digest | `dgcosenza/ignis@sha256:d54d07b3aed92c1b197e63e94034c9c8097e53d5ae9ddfb2a02faf165d7e7280` |
-| GHCR mirror | `ghcr.io/dgcosenza/ignis@sha256:d54d07b3aed92c1b197e63e94034c9c8097e53d5ae9ddfb2a02faf165d7e7280` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/ignis@sha256:d54d07b3aed92c1b197e63e94034c9c8097e53d5ae9ddfb2a02faf165d7e7280` |
+| Last verified build (UTC) | `2026-12-31` |
+| Published multi-arch digest | `dgcosenza/ignis@sha256:75014b42369ec9c94debd68d40e984c863f447be3f8a4419ce6cad5093e8e87a` |
+| GHCR mirror | `ghcr.io/dgcosenza/ignis@sha256:75014b42369ec9c94debd68d40e984c863f447be3f8a4419ce6cad5093e8e87a` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/ignis@sha256:75014b42369ec9c94debd68d40e984c863f447be3f8a4419ce6cad5093e8e87a` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
-| Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (16 upstream-unfixed) |
+| Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (17 upstream-unfixed) |
 <!-- versions:end -->
 
 ---
