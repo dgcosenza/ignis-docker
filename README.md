@@ -31,6 +31,8 @@
 [![FNX Labs Catalog](https://img.shields.io/badge/catalog-FNX%20Labs-0b1020?logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
 [![Retention Policy](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fretention.json)](https://dgcosenza.github.io/#retention-policy)
 
+> **What it is for (Cloud, Docs & Files):** FNX Labs self-hosted categorized application dashboard and startpage (Flame drop-in) with Argon2id authentication, SQLite storage, and Midnight themes.
+
 A hardened, rootless, multi-arch container image for **[Ignis](https://github.com/dgcosenza/ignis)** - a self-hosted startpage and categorized application dashboard forked from Flame-Revamped - built on **Debian 13 (`trixie-slim`)** and **Node.js LTS**, maintained by **Daniel G. Cosenza from FNX Labs**.
 
 - **Docker Hub:** [`dgcosenza/ignis`](https://hub.docker.com/r/dgcosenza/ignis)
